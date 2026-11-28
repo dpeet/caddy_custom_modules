@@ -1,0 +1,14 @@
+# Keep the SHA-pinned actions current. Dependabot raises no alerts for SHA pins,
+# so these scheduled version updates are the only patch path. Merged by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # Hold a release until it is 3 days old: most malicious publishes are pulled by then.
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns: ["*"]
