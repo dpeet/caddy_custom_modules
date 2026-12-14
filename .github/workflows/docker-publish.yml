@@ -97,7 +97,7 @@ jobs:
 
       # Every plugin module the build ships today must still be registered: a --with that fails to
       # compile already fails xcaddy, so this catches a dependency renaming or dropping a module ID.
-      # The list is all 19 plugin modules, a superset of what the fleet's Caddyfiles use; hosts also
+      # The list is every plugin module the build ships, a superset of what the fleet's Caddyfiles use; hosts also
       # validate their own config before swapping (peet_homeautomation caddy-image-update.sh).
       - name: Check required modules
         run: |

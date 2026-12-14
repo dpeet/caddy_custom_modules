@@ -1,7 +1,5 @@
 admin.api.crowdsec
 caddy.listeners.layer4
-caddy.logging.encoders.formatted
-caddy.logging.encoders.transform
 crowdsec
 dns.providers.cloudflare
 http.authentication.providers.tailscale

@@ -7,7 +7,6 @@ RUN xcaddy build latest \
     --with github.com/porech/caddy-maxmind-geolocation \
     --with github.com/tailscale/caddy-tailscale \
     --with github.com/WeidiDeng/caddy-cloudflare-ip \
-    --with github.com/caddyserver/transform-encoder \
 	# Follow the bouncer's default branch like the other modules; CI fingerprints resolved versions
 	# and checks that all required module IDs remain in the image.
 	--with github.com/hslatman/caddy-crowdsec-bouncer/http@main \
