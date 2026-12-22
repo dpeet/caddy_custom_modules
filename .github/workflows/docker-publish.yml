@@ -102,13 +102,15 @@ jobs:
       - name: Check required modules
         run: |
           set -euo pipefail
+          # A missing or empty list would otherwise read as "nothing missing" and pass.
+          required=$(grep . required-modules.txt) || { echo "::error::required-modules.txt is missing or empty"; exit 1; }
           have=$(docker run --rm "local/fingerprint:${PLATFORM_PAIR}" caddy list-modules)
-          missing=$(grep -vxFf <(echo "$have") required-modules.txt || true)
+          missing=$(grep -vxFf <(echo "$have") <<< "$required" || true)
           if [ -n "$missing" ]; then
             echo "::error::required Caddy modules missing from the build: $(tr '\n' ' ' <<< "$missing")"
             exit 1
           fi
-          echo "all $(wc -l < required-modules.txt) required modules present"
+          echo "all $(wc -l <<< "$required") required modules present"
 
       - name: Compute build fingerprint
         id: fp
