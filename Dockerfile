@@ -9,13 +9,14 @@ FROM caddy:builder AS builder
 # last published image meanwhile.
 RUN set -eu; \
     module=github.com/tailscale/caddy-tailscale; \
-    version=$(go list -m -f '{{.Version}}' "$module@latest"); \
+    version=$(go list -m -f '{{.Version}}' "$module@main"); \
     go mod download "$module@$version"; \
     cp -r "$(go env GOMODCACHE)/$module@$version" /src-caddy-tailscale; \
     cd /src-caddy-tailscale; chmod -R u+w .; \
     echo "89ff77e8aeb6254623a321413ec0ca41e9d09efd050b420c4ba28521bbded90b  auth.go" | sha256sum -c - \
       || { echo "ERROR: caddy-tailscale $version changed auth.go; the connection leak may be fixed upstream. See the comment above this step in the Dockerfile." >&2; exit 1; }; \
     sed -i 's/ta.localclient = new(local.Client)/ta.localclient = systemLocalClient/' auth.go; \
+    grep -q 'ta.localclient = systemLocalClient' auth.go; \
     printf '\n// Shared by every Auth, so requests and config reloads reuse its connections.\nvar systemLocalClient = new(local.Client)\n' >> auth.go; \
     echo "$version" > /caddy-tailscale.version
 
