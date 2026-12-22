@@ -16,8 +16,8 @@ RUN set -eu; \
     echo "89ff77e8aeb6254623a321413ec0ca41e9d09efd050b420c4ba28521bbded90b  auth.go" | sha256sum -c - \
       || { echo "ERROR: caddy-tailscale $version changed auth.go; the connection leak may be fixed upstream. See the comment above this step in the Dockerfile." >&2; exit 1; }; \
     sed -i 's/ta.localclient = new(local.Client)/ta.localclient = systemLocalClient/' auth.go; \
-    grep -q 'ta.localclient = systemLocalClient' auth.go; \
-    printf '\n// Shared by every Auth, so requests and config reloads reuse its connections.\nvar systemLocalClient = new(local.Client)\n' >> auth.go; \
+    grep -q '^[[:space:]]*ta.localclient = systemLocalClient$' auth.go; \
+    printf '\n// Shared by every Auth that asks the local tailscaled, so requests and config reloads reuse its connections.\nvar systemLocalClient = new(local.Client)\n' >> auth.go; \
     echo "$version" > /caddy-tailscale.version
 
 # Do not inherit the builder image's CADDY_VERSION: its tag can lag a Caddy release.
@@ -32,6 +32,9 @@ RUN xcaddy build latest \
 	--with github.com/hslatman/caddy-crowdsec-bouncer/http@main \
 	--with github.com/hslatman/caddy-crowdsec-bouncer/appsec@main \
 	--with github.com/hslatman/caddy-crowdsec-bouncer/layer4@main
+
+# Go skips the replacement above without an error if another plugin ever selects a different caddy-tailscale version.
+RUN /usr/bin/caddy build-info | grep '=>.*/src-caddy-tailscale'
 
 FROM caddy:2
 

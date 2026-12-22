@@ -114,7 +114,8 @@ jobs:
         id: fp
         run: |
           set -euo pipefail
-          # `dep` lines carry exact module versions + hashes; arch-independent.
+          # `dep` lines carry exact module versions, plus hashes except for caddy-tailscale, whose local patch the
+          # Dockerfile hash covers; arch-independent.
           deps=$(docker run --rm local/fingerprint:${PLATFORM_PAIR} caddy build-info | grep '^dep' | sort)
           version=$(docker run --rm local/fingerprint:${PLATFORM_PAIR} caddy version | awk '{print $1}')
           # The binary is upstream-built code: refuse to propagate anything but
